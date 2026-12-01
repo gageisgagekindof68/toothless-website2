@@ -1,0 +1,70 @@
+<html>
+        <head><title>Downloaded HTML</title></head>
+        <body>
+            <pre style="white-space: pre-wrap; word-wrap: break-word;"><!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RIVALS 3D - Detailed Arena & Models</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; user-select: none; }
+        body, html { width: 100%; height: 100%; overflow: hidden; background: #07090e; color: #fff; }
+        #canvas-container { width: 100%; height: 100%; position: absolute; top: 0; left: 0; z-index: 1; }
+
+        /* UI Layers */
+        .ui-layer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 10; pointer-events: none; display: flex; flex-direction: column; justify-content: space-between; padding: 20px; }
+        .interactive { pointer-events: auto; }
+
+        /* Top Left Admin Trigger & Panel */
+        #admin-trigger { position: absolute; top: 20px; left: 20px; z-index: 100; background: linear-gradient(135deg, #ff416c, #ff4b2b); color: #fff; border: none; padding: 10px 16px; border-radius: 8px; font-weight: bold; cursor: pointer; box-shadow: 0 4px 15px rgba(255,65,108,0.4); display: flex; align-items: center; gap: 8px; font-size: 15px; transition: transform 0.2s; pointer-events: auto; }
+        #admin-trigger:hover { transform: scale(1.05); }
+
+        #admin-modal { position: fixed; top: 75px; left: 20px; width: 340px; background: rgba(15, 23, 42, 0.95); border: 2px solid #ff416c; border-radius: 12px; padding: 20px; z-index: 101; box-shadow: 0 10px 30px rgba(0,0,0,0.7); backdrop-filter: blur(10px); display: none; pointer-events: auto; }
+        #admin-modal h3 { margin-bottom: 15px; color: #ff416c; display: flex; justify-content: space-between; align-items: center; font-size: 18px; }
+        #admin-modal input { width: 100%; padding: 10px; background: #1e293b; border: 1px solid #334155; color: #fff; border-radius: 6px; margin-bottom: 12px; font-size: 14px; outline: none; }
+        #admin-modal button.action-btn { width: 100%; padding: 10px; background: #3b82f6; border: none; color: #fff; font-weight: bold; border-radius: 6px; cursor: pointer; margin-bottom: 8px; transition: background 0.2s; }
+        #admin-modal button.action-btn:hover { background: #2563eb; }
+        #admin-modal button.close-btn { background: #ef4444; }
+        #admin-modal button.close-btn:hover { background: #dc2626; }
+
+        /* Main Menu / Loadout Screen */
+        #menu-screen { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: radial-gradient(circle at center, #1e293b 0%, #07090e 100%); z-index: 20; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: auto; padding: 20px; }
+        #menu-screen h1 { font-size: 4rem; font-weight: 900; background: linear-gradient(to right, #38bdf8, #ec4899); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 3px; }
+        #menu-screen p { color: #94a3b8; font-size: 1.1rem; margin-bottom: 30px; }
+        
+        .loadout-box { background: rgba(30, 41, 59, 0.7); border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; padding: 25px; width: 600px; max-width: 100%; backdrop-filter: blur(10px); margin-bottom: 25px; box-shadow: 0 20px 40px rgba(0,0,0,0.5); }
+        .loadout-box h3 { margin-bottom: 15px; font-size: 1.2rem; color: #38bdf8; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 8px; }
+        .loadout-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; }
+        .loadout-group label { display: block; font-size: 0.85rem; color: #94a3b8; margin-bottom: 6px; }
+        .loadout-select { width: 100%; padding: 10px; background: #0f172a; border: 1px solid #475569; color: #fff; border-radius: 8px; font-size: 1rem; cursor: pointer; outline: none; }
+        
+        .play-btn { background: linear-gradient(135deg, #3b82f6, #1d4ed8); color: white; border: none; padding: 15px 40px; font-size: 1.3rem; font-weight: bold; border-radius: 12px; cursor: pointer; box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4); transition: all 0.2s; text-transform: uppercase; letter-spacing: 1px; }
+        .play-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(59, 130, 246, 0.6); }
+
+        /* HUD */
+        #hud { display: none; width: 100%; height: 100%; justify-content: space-between; pointer-events: none; }
+        .hud-top { display: flex; justify-content: space-between; width: 100%; align-items: flex-start; }
+        .scoreboard { background: rgba(15, 23, 42, 0.85); padding: 12px 25px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.1); font-size: 1.2rem; font-weight: bold; letter-spacing: 1px; backdrop-filter: blur(5px); }
+        
+        .health-ammo-container { display: flex; justify-content: space-between; width: 100%; align-items: flex-end; }
+        .stat-box { background: rgba(15, 23, 42, 0.85); padding: 15px 25px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.1); min-width: 150px; backdrop-filter: blur(5px); }
+        .stat-title { font-size: 0.8rem; color: #94a3b8; text-transform: uppercase; margin-bottom: 4px; }
+        .stat-value { font-size: 1.8rem; font-weight: bold; color: #38bdf8; }
+
+        /* Crosshair & Hitmarker */
+        #crosshair { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 10px; height: 10px; pointer-events: none; z-index: 5; }
+        #crosshair::before, #crosshair::after { content: ''; position: absolute; background: rgba(255,255,255,0.9); }
+        #crosshair::before { top: 4px; left: -6px; width: 22px; height: 2px; }
+        #crosshair::after { top: -6px; left: 4px; width: 2px; height: 22px; }
+
+        #hitmarker { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 20px; height: 20px; pointer-events: none; z-index: 6; opacity: 0; transition: opacity 0.1s; }
+        #hitmarker::before, #hitmarker::after { content: ''; position: absolute; width: 8px; height: 2px; background: #ef4444; }
+        #hitmarker::before { top: 0; left: 0; transform: rotate(45deg); }
+        #hitmarker::after { top: 0; right: 0; transform: rotate(-45deg); }
+
+        #broadcast-banner { position: absolute; top: 15%; left: 50%; transform: translateX(-50%); background: rgba(239, 68, 68, 0.95); color: white; padding: 12px 35px; font-weight: bold; font-size: 1.3rem; border-radius: 6px; box-shadow: 0 5px 25px rgba(0,0,0,0.6); z-index: 100; display: none; text-transform: uppercase; letter-spacing: 2px; }
+    </style>
+</head></pre>
+        </body>
+    </html>
